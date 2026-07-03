@@ -107,6 +107,10 @@
             .action-dock .nav-controls .btn-action { justify-content: center; }
             .dense-table th, .dense-table td { padding: 0.5rem; font-size: 0.8rem; }
         }
+        #flashcardWrapper {
+    touch-action: pan-y; /* 允许垂直滚动，禁止水平滚动，保障滑动切词的稳定性 */
+    cursor: pointer;
+}
     </style>
 </head>
 <body>
@@ -204,6 +208,7 @@
             </section>
         </main>
     </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
     <script src="https://unpkg.com/dexie@3/dist/dexie.min.js"></script>
 
 <script>
@@ -260,7 +265,25 @@ async function saveProgress() {
 }
 function setupEventListeners() {
     // ... 原有的点击监听器保持不变 ...
+// --- 🔥 新增：移动端手势逻辑 ---
+    const cardElement = document.getElementById('flashcardWrapper');
+    const hammer = new Hammer(cardElement);
 
+    // 1. 点击事件（代替原有的 click 翻转，适配手机触摸）
+    hammer.on('tap', () => {
+        cardElement.classList.toggle('flipped');
+    });
+
+    // 2. 滑动事件（左右滑动切词）
+    hammer.on('swipeleft', (e) => {
+        e.preventDefault();
+        nextCard(); // 复用你现有的切词函数
+    });
+
+    hammer.on('swiperight', (e) => {
+        e.preventDefault();
+        prevCard(); // 复用你现有的切词函数
+    });
     // --- 🔥 彻底统一的键盘监听逻辑 ---
     document.addEventListener("keydown", (e) => {
         const tag = (e.target.tagName || "").toLowerCase();
